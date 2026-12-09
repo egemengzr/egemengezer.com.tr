@@ -1,6 +1,6 @@
 ## Amaç
 
-Otonom uçuş, kilitlenme ve kaçınma algoritmalarını, uçağı riske atmadan ve sahaya çıkmadan, gerçek otopilot yazılımına karşı test etmek. Simülasyon takımın ana test aracı.
+Otonom uçuş, kilitlenme ve kaçınma algoritmalarını uçağı riske atmadan, gerçek uçakla aynı yazılım yığınına karşı test etmek: otopilot gerçek PX4 (ya da ArduPilot) kodu, fizik Simulink modeli, kamera görüntüsü gerçek kamera gibi RTSP ile akıyor. Simülasyon takımın ana test aracı.
 
 ## İlk sürümden ikinciye
 
@@ -10,12 +10,31 @@ Otonom uçuş, kilitlenme ve kaçınma algoritmalarını, uçağı riske atmadan
 
 ## Nasıl çalışıyor
 
-- **Senaryo dosyası tek doğru kaynak.** Uçak sayısı, uçak tipi, fizik motoru, otopilot, başlangıç konumu ve kamera YAML'da tanımlı. Arayüz bu dosyayı düzenliyor, aynı dosya komut satırından da çalışıyor.
-- **Tek tıkla başlatma.** Başlat'a basınca her uçak için ArduPilot SITL süreci kendiliğinden açılıyor, parametre dosyası üretiliyor ve her uçak `--sysid` ile ayrışıyor. QGroundControl ve Jetson bağlanabilir hale geliyor.
-- **Port kuralı.** Uçak *i* için her port `taban + 10·i`. Çakışma olmuyor, hangi uçağın hangi portta olduğu tahmin edilebiliyor.
-- **Fizik eklentileri.** JSBSim ve Simulink aynı C ABI'yi uygulayan native eklentiler. ArduPilot JSON protokolü, sensör gürültüsü, rüzgâr ve başlangıç koşulları çekirdekte bir kez yazılı, hangi fizik motoru seçilirse seçilsin aynı kod çalışıyor. Simulink Coder çıktısı bir wrapper şablonuyla bu ABI'ye takılıyor. Struct boyutları C tarafında `static_assert`, C# tarafında test ile sabit.
-- **Unity istemci.** Çekirdekle TCP + protobuf üzerinden konuşuyor. Unity kapansa da uçaklar uçmaya devam ediyor. Sensör kameralarını render edip ffmpeg ile RTP akışı olarak Jetson'a veriyor, SDP dosyası otomatik yazılıyor.
-- **Headless çalışma.** Çekirdek Unity açılmadan `dotnet test` ile test ediliyor. macOS arm64 ve Ubuntu x86_64'te çalışıyor. 299 test var, CI her değişiklikte iki Hançer'le bir duman testi uçuruyor.
+- **Senaryo dosyası tek doğru kaynak.** Uçak sayısı, uçak tipi, fizik motoru, otopilot, başlangıç konumu, kamera ve çevre YAML'da tanımlı. Arayüz bu dosyayı düzenliyor, aynı dosya komut satırından da çalışıyor (`ksim run`).
+- **Tek tıkla başlatma.** Başlat'a basınca çekirdek her uçak için fizik eklentisini ve otopilotu kendisi açıyor, 400 Hz'lik tek saatle lockstep sürüyor. Her uçak QGroundControl'de kendi sysid'iyle ayrı araç olarak görünüyor.
+- **Otopilot.** Varsayılan PX4 v1.17 SITL; çekirdek ona `HIL_SENSOR` ve `HIL_GPS` ile sensör verisi veriyor, baro, pusula ve manyetik alan modeli çekirdekte. ArduPilot Plane 4.7 yedek yol olarak CI'da koşmaya devam ediyor. Elden atıştan inişe tam görev uçuluyor.
+- **Fizik eklentileri.** Simulink uçuş dinamiği modeli Simulink Coder ile C++'a, oradan C ABI'li bir eklentiye dönüşüyor; MATLAB çıktısıyla eklenti arasındaki fark ~1e-14. JSBSim aynı ABI'yi konuşan yedek motor. Struct boyutları C tarafında `static_assert`, C# tarafında test ile sabit.
+- **Unity istemci.** Çekirdeğe TCP + protobuf ile bağlanıp 60 Hz'lik durumu ekstrapolasyonla çiziyor (ekranla gerçek konum arasında ortalama ~1 cm). Unity kapansa da uçaklar uçmaya devam ediyor.
+- **Platformlar.** Ubuntu ve macOS için hazır paketler. Self-hosted CI'da 687 çekirdek testi ve her değişiklikte SITL duman uçuşu koşuyor.
+
+![Unity'de World sahnesi](talon.jpg "World sahnesi: uçan Talon, sağda seçili uçağın durumu ve kamera önizlemesi, altta yakınlık uyarısı")
+
+## Kamera ve gerçek donanım
+
+Kamerası açık her uçak Unity'de render ediliyor, ffmpeg ile H.264'e kodlanıyor ve MediaMTX üzerinden `rtsp://<sim>:8554/<uçak>/cam0` olarak yayınlanıyor. CV kodu simülasyonda da gerçek uçakta da aynı RTSP hattını dinliyor, ayrı bir "simdeyim" kod yolu yok. Senaryoda `onboard: external` ile gerçek Jetson Orin döngüye giriyor: MAVLink ve kamera ağdan ona gidiyor.
+
+## Çevre ve çarpışma
+
+- **Atmosfer:** sahanın sıcaklığı ve QNH'si ile ISA modeli. Baro, fark basıncı ve hava hızı sensörleri aynı modelden besleniyor. 40 °C'lik günde yoğunluk %10 düşüyor, seyir gazı %4 artıyor.
+- **Rüzgâr ve türbülans:** ortalama rüzgâr ve MIL-HDBK-1797'deki Dryden şiddetleriyle türbülans. Uçuşta değiştirilince yumuşak geçişle değişiyor.
+- **Güneş:** senaryodaki saatten NOAA algoritmasıyla güneş konumu. Sahnenin ışığı ve CV kamerası güneşi izliyor, gece karanlık.
+- **Çarpışma:** her uçağın gövdesi kapsüllerden, kanat ve kuyruğu çokgenlerden, pervaneleri disklerden oluşuyor. Çekirdek her tikte tüm çiftleri tarıyor; önceki ve şimdiki konum arasında alt adımlarla kontrol ettiği için hızlı uçaklar birbirinin içinden geçemiyor. Çarpışan iki uçak da kontrolü kaybediyor, yere değince enkaz kalıyor.
+
+## Sistem tanıma
+
+PX4 ULog'larından 3-2-1-1 manevra analizi yapan bir hat. Simülasyonda doğruluk değeri bilindiği için yöntem burada sınanıyor: rüzgârsız uçuşta yedi birincil türevin hepsi doğruluk değerinin ±%8'i içinde. Ani rüzgârlı havada yuvarlanma türevleri sapıyor; neden EKF'nin ani rüzgârın açılarını görememesi, bu yüzden gerçek uçuş için sakin hava şartı konuldu.
+
+![3-2-1-1 manevrası](sysid.png "Pitch ve yaw manevrası: kumanda yüzeyi (komut, servo modeli, gerçek), α/β (doğruluk ve EKF), açısal hızlar (doğruluk ve IMU)")
 
 ## Zamanlayıcı
 
@@ -30,16 +49,20 @@ Fizik 400 Hz'de lockstep çalışıyor. `Thread.Sleep(1)` milisaniye çözünür
 30 uçak · sonra | 40.1 | %40.1 | *
 ```
 
-![Simulink uçuş dinamiği modeli](simulink.png "Simulink uçuş dinamiği modeli: komutlar girer, ivme, açısal hız, konum ve hız çıkar")
+Linux'ta PX4 + Simulink ile 30 uçakta tik başına ortalama 1,13 ms (bütçe 2,5 ms), çekirdek CPU %72; atlanan tik yine yok.
+
+## Açılış ve yükleme
+
+Uygulama 13,7 saniyelik bir açılış animasyonuyla başlıyor: çizgi çizimi iki uçak, kilitlenme ve takım logosu. Senaryo yüklenirken çekirdeğin, PX4'ün ve EKF hizalamasının adımları canlı olarak görünüyor.
+
+![Açılış animasyonu](opening.png "Açılış animasyonundan bir kare: kilitlenme kutusu rakip uçağın üzerinde")
 
 ## HITL
 
-HITL eklentisinin mimarisini tasarlayıp teknik dokümantasyonunu yazdım: simülasyon çıktıları bir STM32'ye gidiyor, STM32 bunları gerçek bir Pixhawk için sensör sinyallerine çeviriyor. Bir takım arkadaşım bu dokümandan uyguladı. Donanım zamanında üretilemediği için HITL sahada tam olarak test edilemedi. Yeni çekirdeğin otopilot arayüzü, HITL'in SITL ile aynı yere takılacağı şekilde tasarlandı.
+İlk sürümde HITL eklentisinin mimarisini tasarlayıp teknik dokümantasyonunu yazdım: simülasyon çıktıları bir STM32'ye gidiyor, STM32 bunları gerçek bir Pixhawk için sensör sinyallerine çeviriyor. Bir takım arkadaşım bu dokümandan uyguladı. Yeni çekirdeğin otopilot arayüzü, HITL'in SITL ile aynı yere takılacağı şekilde tasarlandı; PX4 HITL sıradaki işlerden.
 
 ```pipeline HITL (tasarım ve dokümantasyon: ben · uygulama: takım arkadaşım)
 Simülatör | fizik + sensör modeli
 STM32 | sensör emülasyonu
 Pixhawk | gerçek uçuş kontrolcüsü
 ```
-
-![SITL bağlantısı ve yer istasyonu](sitl.jpg "SITL bağlantısı: simülatördeki uçak, takımın yer istasyonunda gerçekmiş gibi görünüyor")
