@@ -1,13 +1,13 @@
-order: 3
+order: 4
 context: Kılavuz KOUSTECH
-period: 2024 – 2026
+period: { tr: 2024 – Devam, en: 2024 – Present }
 title: { tr: Otonom uçuş simülatörü (SITL / HITL), en: Autonomous flight simulator (SITL / HITL) }
 summary:
-  tr: Unity'ye gömülü ilk sürümü .NET 10 çekirdeği etrafında yeniden kurdum. N uçaklı senaryo tek tıkla açılıyor, fizik motorları C ABI eklentisi.
-  en: Rebuilt the Unity-embedded first version around a .NET 10 core. N-aircraft scenarios start with one click and physics engines are C ABI plugins.
-result: { tr: Saha öncesi test, en: Pre-field testing }
-cover: unity.jpg
+  tr: Unity'den bağımsız .NET 10 çekirdeği, 30 uçağa kadar PX4/ArduPilot SITL'i Simulink fizik eklentisiyle 400 Hz lockstep'le uçuruyor. Kameralar RTSP ile gerçek CV hattına akıyor.
+  en: A Unity-independent .NET 10 core flies up to 30 PX4/ArduPilot SITL aircraft with a Simulink physics plugin in 400 Hz lockstep. Cameras stream over RTSP into the real vision pipeline.
+result: { tr: 30 uçak · 0 atlanan tik, en: 30 aircraft · 0 dropped ticks }
+cover: loading.png
 cover_alt:
-  tr: "Unity'de pistte kalkışa hazırlanan simüle edilmiş sabit kanatlı İHA"
-  en: "A simulated fixed-wing UAV on the runway in Unity"
-tags: [C#, .NET 10, C ABI, JSBSim, Simulink Coder, ArduPilot SITL, MAVLink, Unity, protobuf]
+  tr: "Simülatörün yükleme ekranı: döner tablada Hançer'in çizgi çizimi ve yanında çekirdek, senaryo, PX4 ve EKF adımları"
+  en: "The simulator's loading screen: a line drawing of Hançer on a turntable next to the core, scenario, PX4 and EKF steps"
+tags: [C#, .NET 10, C ABI, Simulink Coder, PX4 SITL, ArduPilot SITL, MAVLink, Unity, ffmpeg, RTSP, protobuf]

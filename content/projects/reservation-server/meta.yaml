@@ -1,4 +1,4 @@
-order: 7
+order: 8
 context: { tr: Yazılım Lab I · ders projesi, en: Software Lab I · course project }
 period: "2026"
 title: { tr: Rezervasyon sunucusu · zamanlama ve kilitler, en: Reservation server · scheduling and locks }

@@ -27,20 +27,20 @@ role:
 summary:
   tr: >-
     Kılavuz KOUSTECH takım kaptanıyım (Teknofest 2026 Savaşan İHA, Türkiye 4.'sü)
-    ve Pulsesystech'te NVIDIA Jetson kartları için BSP ve flash araçları geliştiren
-    uzun dönem stajyerim.
+    ve Pulsesystech'te Linux kamera sürücüleri ile NVIDIA Jetson BSP araçları
+    geliştiren uzun dönem stajyerim.
   en: >-
     Captain of Kılavuz KOUSTECH (4th in Türkiye at Teknofest 2026 Combat UAV) and a
-    long-term intern at Pulsesystech, building BSP and flashing tools for NVIDIA
-    Jetson boards.
+    long-term intern at Pulsesystech, writing Linux camera drivers and BSP tooling
+    for NVIDIA Jetson boards.
 
 description:
   tr: >-
     Egemen Gezer: gömülü sistemler ve gömülü Linux üzerine çalışan Bilgisayar
-    Mühendisliği öğrencisi. NVIDIA Jetson, İHA yazılımı, projeler ve iletişim.
+    Mühendisliği öğrencisi. Kamera sürücüleri, NVIDIA Jetson, İHA yazılımı ve projeler.
   en: >-
     Egemen Gezer: Computer Engineering student working on embedded systems and
-    embedded Linux. NVIDIA Jetson, UAV software, projects and contact.
+    embedded Linux. Camera drivers, NVIDIA Jetson, UAV software and projects.
 
 facts:
   - label: { tr: Konum, en: Location }
@@ -58,13 +58,15 @@ experience:
     role: { tr: "Uzun Dönem Stajyer, Gömülü Linux", en: "Long-term Intern, Embedded Linux" }
     text:
       tr: >-
-        Elle yapılan BSP kurulum ve flash sürecini tek komuta indiren Pulse BSP
-        Manager'ı geliştirdim. CTO mentorluğunda kernel yapılandırması ve özel kernel
-        derlemeyi öğreniyorum.
+        Şirketin AR0234 global shutter kamera modülü için Raspberry Pi CM4'te çalışan
+        V4L2 sürücüsünü geliştirdim: 2 şeritli MIPI CSI-2 üzerinden 1920×1200'de 100 FPS
+        üzeri, harici tetik ve canlı yayın. Elle yapılan BSP kurulum ve flash sürecini
+        tek komuta indiren Pulse BSP Manager'ı geliştirdim.
       en: >-
-        Built Pulse BSP Manager, which turns a manual BSP install and flashing
-        process into one command. Learning kernel configuration and custom kernel
-        builds under the CTO's mentorship.
+        Developed the V4L2 driver for the company's AR0234 global-shutter camera
+        module on Raspberry Pi CM4: 100+ FPS at 1920×1200 over 2-lane MIPI CSI-2,
+        external trigger and live streaming. Built Pulse BSP Manager, which turns a
+        manual BSP install and flashing process into one command.
   - org: Kılavuz KOUSTECH · Teknofest Savaşan İHA
     period: { tr: Eki 2024 – Devam, en: Oct 2024 – Present }
     role:
@@ -83,7 +85,9 @@ experience:
 
 skills:
   - label: { tr: Gömülü ve Linux, en: Embedded and Linux }
-    value: STM32, ESP32, NVIDIA Jetson Linux (L4T), Raspberry Pi, UART, SPI, I2C, USB
+    value:
+      tr: Linux kernel sürücüleri (V4L2), device tree, DKMS, MIPI CSI-2, NVIDIA Jetson Linux (L4T), Raspberry Pi, STM32, ESP32, UART, SPI, I2C, USB
+      en: Linux kernel drivers (V4L2), device tree, DKMS, MIPI CSI-2, NVIDIA Jetson Linux (L4T), Raspberry Pi, STM32, ESP32, UART, SPI, I2C, USB
   - label: { tr: Diller ve araçlar, en: Languages and tools }
     value: C, C++, Python, C#, Java, Bash, Linux, Git, CMake
   - label: { tr: İHA ve simülasyon, en: UAV and simulation }

@@ -1,0 +1,9 @@
+order: 1
+context: Pulsesystech
+period: "2026"
+title: { tr: "AR0234 kamera sürücüsü (Raspberry Pi CM4)", en: "AR0234 camera driver for Raspberry Pi CM4" }
+summary:
+  tr: Şirketin global shutter kamera modülü için V4L2 sensör sürücüsü. Harici tetik, ham yakalama, canlı yayın ve DKMS ile kurulum.
+  en: V4L2 sensor driver for the company's global-shutter camera module. External trigger, raw capture, live streaming and DKMS install.
+result: 1920×1200 @ 100+ FPS
+tags: [C, Linux kernel, V4L2, Device Tree, DKMS, MIPI CSI-2, Raspberry Pi CM4, Python]

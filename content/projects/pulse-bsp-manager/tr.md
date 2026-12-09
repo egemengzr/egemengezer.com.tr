@@ -28,7 +28,3 @@ Jetson taşıyıcı kart |
 - Go'nun huh kütüphanesiyle TUI'yi yazdım: kart ve sürüm tanımlarını uzaktaki YAML'dan çekiyor, bir ağaç kurup kullanıcıya seçtiriyor. Yeni bir kart ya da sürüm eklemek için sadece YAML'ı güncellemek yetiyor.
 - Özel taşıyıcı kartta NVIDIA'nın referans kartındaki EEPROM bulunmadığı için gereken EEPROM okuma boyutu yamasını otomatikleştirdim.
 - Birden çok kartın aynı anda flash'lanması (mass flash) ve JetPack 6 ile 7 desteğini ekledim.
-
-## Şu an
-
-CTO'nun mentorluğunda Linux kernel yapılandırmasını ve özel kernel derlemeyi (`make menuconfig`) öğreniyorum.
