@@ -302,11 +302,15 @@ figcaption { margin-top: 10px; font: 12px var(--mono); color: var(--muted); }
       animation-timeline: view();
       animation-range: entry 10% cover 30%;
     }
-    /* Rows and figures rise in slightly as they enter the viewport. */
+    /* Rows and figures fade in as they enter the viewport. Opacity only:
+       moving the element that drives its own view() timeline makes some
+       browsers (Safari with scroll anchoring) chase the shifted box and
+       nudge the page up and down after the user stops scrolling. */
     .projects > li, .rows > *, .prose figure, .doc-cover {
       animation: reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 70%;
+      overflow-anchor: none;
     }
   }
 }
@@ -319,6 +323,6 @@ figcaption { margin-top: 10px; font: 12px var(--mono); color: var(--muted); }
 @keyframes packet-x { 0% { transform: translateX(0); opacity: 0; } 3%, 10% { opacity: 1; } 13%, 100% { transform: translateX(22px); opacity: 0; } }
 @keyframes stage { 0% { border-color: var(--rule); } 4% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); } 18%, 100% { border-color: var(--rule); box-shadow: none; } }
 @keyframes led { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok-dot) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
-@keyframes reveal { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes reveal { from { opacity: 0; } to { opacity: 1; } }
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes dash { to { stroke-dashoffset: -12; } }
