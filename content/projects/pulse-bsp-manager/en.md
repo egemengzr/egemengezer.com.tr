@@ -28,7 +28,3 @@ Jetson carrier board |
 - Wrote the TUI with Go's huh library: it fetches board and version definitions as remote YAML, builds a tree and lets the user choose. Adding a new board or version only requires updating the YAML.
 - Automated the EEPROM read-size patch needed because the custom carrier board lacks the EEPROM found on NVIDIA's reference board.
 - Added mass-flash support, so several carrier boards can be flashed at once, and support for JetPack 6 and 7.
-
-## Now
-
-Learning Linux kernel configuration and custom kernel builds (`make menuconfig`) under the CTO's mentorship.
